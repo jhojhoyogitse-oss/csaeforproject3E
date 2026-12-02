@@ -1,0 +1,30 @@
+CSAE 104 - Lab 4: HTTP trace
+Name: ______________________
+
+STEP 1: https://example.com (first request)
+Request URL:     https://example.com/
+Request Method:  GET
+Status Code:     200 OK
+Content-Type:    text/html (response)
+
+STEP 2: Content-Type comparison
+example.com returns text/html (a web page), while
+jsonplaceholder.typicode.com/posts/1 returns application/json (data, not a page).
+
+STEP 3: 404 tests
+https://jsonplaceholder.typicode.com/posts/9999  -> Status: 404 Not Found
+https://example.com/nothing-here                 -> Status: ____ (write what YOU see)
+Misspelled stylesheet on my Week 3 page          -> Status: 404
+
+QUESTIONS
+1. What are the method, status code and Content-Type of the first request for https://example.com?
+   GET, 200 OK, text/html.
+
+2. What status code do you get for https://jsonplaceholder.typicode.com/posts/9999, and what does it mean?
+   404 Not Found. The server was reached, but there is no post with id 9999,
+   so the resource does not exist.
+
+3. Why does a browser make several requests to show one page?
+   The first request only returns the HTML. The HTML then links to other files
+   (CSS, JavaScript, images, fonts), and the browser needs a separate request
+   for each of them before it can show the full page.

@@ -1,0 +1,96 @@
+/* Baccuit NHS Connect - Week 3: Flexbox, Grid, mobile-first media queries */
+:root { --brand:#14204d; --blue:#2f4388; --gold:#f2b705; --radius:8px; --page:#f3f5fa; --surface:#fff; --text:#1b2236; --muted:#5b6480; --border:#dde2ee; --brand-soft:#eef1f8; }
+* { box-sizing: border-box; }
+
+/* Step 1: mobile-first base */
+img { max-width: 100%; height: auto; }
+table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); }
+#about table { display: table; }
+body { margin: 0; font: 400 1rem/1.6 "Public Sans", system-ui, "Segoe UI", Arial, sans-serif; color: var(--text); background: var(--page); }
+h1, h2, h3 { font-family: "Source Serif 4", Georgia, serif; line-height: 1.2; }
+a { color: var(--blue); }
+p { margin: 0 0 12px; }
+
+/* Step 5: page layout with Grid (phone: one column, in source order) */
+body { display: grid; gap: 0; min-height: 100vh; grid-template-rows: auto 1fr auto auto; }
+
+/* Step 2: header with Flexbox */
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 16px; color: #fff; background: var(--brand); border-bottom: 3px solid var(--gold); }
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand img { width: 52px; height: 52px; padding: 2px; background: #fff; border-radius: 50%; }
+header h1 { margin: 0; font-size: 1.3rem; }
+.sub { display: block; margin-top: 2px; font: 400 .85rem "Public Sans", sans-serif; opacity: .85; }
+nav ul { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; padding: 0; list-style: none; }
+nav a { display: block; padding: 10px 12px; color: #fff; text-decoration: none; border-radius: 4px; }
+nav a:hover { background: rgba(255,255,255,.14); }
+a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+main { padding: 8px 16px 24px; }
+main > section { margin-bottom: 40px; scroll-margin-top: 16px; }
+h2 { margin: 0 0 16px; padding-bottom: 8px; font-size: 1.4rem; border-bottom: 1px solid var(--border); }
+#about h3 { margin: 28px 0 8px; font-size: 1.1rem; }
+.sample-note { margin-top: 12px; font-size: .85rem; color: var(--muted); }
+
+.welcome { margin-top: 24px; padding: 32px 24px; color: #fff; background: linear-gradient(120deg, var(--brand), var(--blue)); border-radius: 8px; border-bottom: 4px solid var(--gold); }
+main > .welcome h2 { margin-bottom: 8px; padding: 0; border: 0; font-size: clamp(1.6rem, 5vw, 2.4rem); }
+.welcome p { margin: 0; color: #d5dcf3; }
+
+/* Step 3: notices with Grid (phone: one column) */
+.notices { display: grid; gap: 16px; grid-template-columns: 1fr; }
+.notice { margin-bottom: 0; padding: 18px 20px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent, var(--muted)); border-radius: 6px; }
+.notice h3 { margin: 8px 0 6px; font-size: 1.1rem; }
+.notice p { color: var(--muted); font-size: .95rem; }
+.notice small { display: block; padding-top: 10px; border-top: 1px solid var(--border); color: var(--muted); }
+.tag { font-size: .8rem; font-weight: 600; color: var(--accent, var(--muted)); }
+.pinned { border-left-width: 6px; }
+.general { --accent:#5b6480; } .suspension { --accent:#c8402f; } .enrollment { --accent:#17715b; } .academic { --accent:#5b3fa8; }
+.activities { --accent:#b87400; } .events { --accent:#2f4388; } .advisory { --accent:#1b7f9e; }
+
+th, td { padding: 10px 14px; text-align: left; font-size: .95rem; border-bottom: 1px solid var(--border); }
+th { color: #fff; background: var(--brand); }
+tbody tr:nth-child(even) td { background: var(--brand-soft); }
+.total td { font-weight: 700; border-top: 2px solid var(--brand); }
+
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); margin: 20px 0 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
+.stat { padding: 16px; text-align: center; color: var(--muted); font-size: .9rem; border: 0 solid var(--border); border-width: 0 1px 1px 0; }
+.stat strong { display: block; font: 700 2rem/1.1 "Source Serif 4", Georgia, serif; color: var(--text); }
+.facilities { display: grid; grid-template-columns: 1fr; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
+.facilities li { padding: 10px 4px; border-bottom: 1px solid var(--border); }
+
+/* post form (Week 1 HTML, styled in Week 2) */
+.post-form { display: grid; gap: 14px; padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.post-form label { display: grid; gap: 6px; font-weight: 600; font-size: .92rem; }
+input, select, textarea { width: 100%; padding: 10px 12px; font: inherit; font-weight: 400; color: var(--text); background: var(--page); border: 1px solid var(--border); border-radius: 4px; }
+textarea { min-height: 96px; resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: 3px solid var(--blue); }
+button { justify-self: start; padding: 10px 20px; font: 600 1rem "Public Sans", sans-serif; color: #fff; background: var(--brand); border: 0; border-radius: var(--radius); cursor: pointer; }
+button:hover { background: var(--blue); }
+button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+aside { padding: 0 16px 24px; scroll-margin-top: 16px; }
+footer { padding: 20px 16px; text-align: center; font-size: .88rem; color: #cfd7ee; background: var(--brand); border-top: 3px solid var(--gold); }
+footer p { margin: 0 0 4px; }
+
+/* Step 4: media queries (min-width only) */
+@media (min-width: 600px) {
+  .notices { grid-template-columns: repeat(2, 1fr); }
+  .pinned { grid-column: 1 / -1; }
+  .stats { grid-template-columns: repeat(4, 1fr); }
+  .stat { border-width: 0 1px 0 0; }
+  .facilities { grid-template-columns: repeat(2, 1fr); column-gap: 32px; }
+  .post-form { grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+  .post-form .wide, .post-form button { grid-column: 1 / -1; }
+}
+@media (min-width: 960px) {
+  header { padding: 24px 32px; }
+  main { padding: 8px 32px 32px; }
+  .notices { grid-template-columns: repeat(3, 1fr); }
+  .facilities { grid-template-columns: repeat(3, 1fr); }
+  /* Step 5: sidebar */
+  body { grid-template-columns: 1fr 300px; grid-template-rows: auto 1fr auto; grid-template-areas: "header header" "main aside" "footer footer"; }
+  header { grid-area: header; } main { grid-area: main; } aside { grid-area: aside; padding: 32px 32px 24px 0; } footer { grid-area: footer; }
+}
+
+/* Week 4: search box above the notices */
+.search-box { display: grid; gap: 6px; margin-bottom: 16px; font-weight: 600; font-size: .92rem; }
+.search-box input { background: var(--surface); }
