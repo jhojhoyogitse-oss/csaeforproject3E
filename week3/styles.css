@@ -81,12 +81,22 @@ footer p { margin: 0 0 4px; }
   .post-form { grid-template-columns: 1fr 1fr; gap: 16px 20px; }
   .post-form .wide, .post-form button { grid-column: 1 / -1; }
 }
+/* Side navigator: from 760px up the header becomes a fixed rail on the left, with the menu going down the side */
+@media (min-width: 760px) {
+  body { padding-left: 250px; grid-template-rows: 1fr auto auto; }
+  header { position: fixed; inset: 0 auto 0 0; z-index: 10; width: 250px; flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 20px; padding: 24px 16px; overflow-y: auto; border-bottom: 0; border-right: 3px solid var(--gold); }
+  .brand { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .brand img { width: 72px; height: 72px; }
+  header h1 { font-size: 1.2rem; }
+  nav ul { flex-direction: column; flex-wrap: nowrap; gap: 4px; }
+  nav a { padding: 10px 14px; border-left: 4px solid transparent; border-radius: 0 6px 6px 0; }
+  nav a:hover { background: rgba(255,255,255,.14); border-left-color: var(--gold); }
+}
 @media (min-width: 960px) {
-  header { padding: 24px 32px; }
   main { padding: 8px 32px 32px; }
   .notices { grid-template-columns: repeat(3, 1fr); }
   .facilities { grid-template-columns: repeat(3, 1fr); }
-  /* Step 5: sidebar */
-  body { grid-template-columns: 1fr 300px; grid-template-rows: auto 1fr auto; grid-template-areas: "header header" "main aside" "footer footer"; }
-  header { grid-area: header; } main { grid-area: main; } aside { grid-area: aside; padding: 32px 32px 24px 0; } footer { grid-area: footer; }
+  /* Step 5: sidebar (the page content: main and aside; the navigator is the left rail) */
+  body { grid-template-columns: 1fr 300px; grid-template-rows: 1fr auto; grid-template-areas: "main aside" "footer footer"; }
+  main { grid-area: main; } aside { grid-area: aside; padding: 32px 32px 24px 0; } footer { grid-area: footer; }
 }

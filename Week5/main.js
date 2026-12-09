@@ -12,100 +12,11 @@ const PKEY = "baccuit-posted-notices";
 const loadPosted = () => { try { return JSON.parse(localStorage.getItem(PKEY)) || []; } catch (e) { return []; } };
 const savePosted = (l) => { try { localStorage.setItem(PKEY, JSON.stringify(l)); return true; } catch (e) { return false; } };
 let posted = loadPosted();
-let editingId = null;                                // id of the posted notice being edited
 const allNotices = () => [
   ...notices.filter((n) => n.pinned),
   ...posted.slice().reverse().map((n) => ({ ...n, posted: true })),
   ...notices.filter((n) => !n.pinned),
 ];
-function closeMenus() {
-  document.querySelectorAll(".card-menu").forEach((m) => { m.hidden = true; });
-  document.querySelectorAll(".card-menu-btn").forEach((b) => b.setAttribute("aria-expanded", "false"));
-}
-document.addEventListener("click", closeMenus);
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenus(); });
-
-// the three dots on a notice you posted
-function addOwnerTools(article, n) {
-  const bar = document.createElement("div");
-  bar.className = "owner-actions";
-
-  const edit = document.createElement("button");
-  edit.type = "button"; edit.className = "owner-btn"; edit.textContent = "Edit";
-  edit.setAttribute("aria-label", `Edit ${n.title}`);
-  edit.addEventListener("click", () => { editingId = n.id; refresh(); });
-
-  const del = document.createElement("button");
-  del.type = "button"; del.className = "owner-btn danger"; del.textContent = "Delete";
-  del.setAttribute("aria-label", `Delete ${n.title}`);
-  let timer;
-  del.addEventListener("click", () => {            // first press asks to confirm, second press deletes
-    if (del.dataset.confirm) { clearTimeout(timer); deletePosted(n.id); return; }
-    del.dataset.confirm = "1";
-    del.textContent = "Tap again to delete";
-    timer = setTimeout(() => { delete del.dataset.confirm; del.textContent = "Delete"; }, 3000);
-  });
-
-  bar.append(edit, del);
-  article.append(bar);
-}
-
-// the card turns into a small form while you edit it
-function editCard(n) {
-  const art = document.createElement("article");
-  art.className = `notice posted ${n.cls}`;
-  const f = document.createElement("form");
-  f.className = "edit-form";
-
-  const field = (text, el) => {
-    const label = document.createElement("label");
-    label.append(text, el);
-    return label;
-  };
-  const title = document.createElement("input");
-  title.type = "text"; title.maxLength = 60; title.required = true; title.value = n.title;
-  const category = document.createElement("select");
-  category.innerHTML = document.querySelector("#n-cat").innerHTML;
-  category.value = n.cls;
-  const message = document.createElement("textarea");
-  message.rows = 3; message.maxLength = 200; message.required = true; message.value = n.message;
-
-  const save = document.createElement("button");
-  save.type = "submit"; save.textContent = "Save";
-  const cancel = document.createElement("button");
-  cancel.type = "button"; cancel.className = "btn-plain"; cancel.textContent = "Cancel";
-  const actions = document.createElement("div");
-  actions.className = "edit-actions";
-  actions.append(save, cancel);
-
-  f.append(field("Title", title), field("Category", category), field("Message", message), actions);
-  art.append(f);
-
-  cancel.addEventListener("click", () => { editingId = null; refresh(); });
-  f.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (!f.reportValidity()) return;
-    const o = posted.find((p) => p.id === n.id);
-    if (!o || !title.value.trim() || !message.value.trim()) return;
-    o.title = title.value.trim();
-    o.message = message.value.trim();
-    o.cls = category.value;
-    o.label = category.options[category.selectedIndex].text;
-    o.edited = true;
-    savePosted(posted);
-    editingId = null;
-    changed();
-    if (postMsg) postMsg.textContent = "Your notice was updated.";
-  });
-  return art;
-}
-
-function deletePosted(id) {
-  posted = posted.filter((p) => p.id !== id);
-  savePosted(posted);
-  changed();
-  if (postMsg) postMsg.textContent = "Your notice was deleted.";
-}
 // the moving strip of announcements under the hero
 function updateTicker() {
   if (!ticker) return;
@@ -133,12 +44,6 @@ function refresh() {
 function render(items) {
   list.innerHTML = "";               // clear the old list first
   items.forEach((n, idx) => {
-    if (n.posted && n.id === editingId) {            // this notice is being edited
-      const card = editCard(n);
-      list.appendChild(card);
-      card.querySelector("input").focus();
-      return;
-    }
     const article = document.createElement("article");
     article.className = `notice ${n.pinned ? "pinned " : ""}${n.posted ? "posted " : ""}${n.cls}`;
     article.style.setProperty("--i", idx);            // for the one-by-one entrance
@@ -157,7 +62,6 @@ function render(items) {
     small.textContent = `Posted ${n.date}${n.edited ? " \u00b7 edited" : ""}`;
 
     article.append(tag, h3, p, small);
-    if (n.posted) addOwnerTools(article, n);        // three dots menu: Edit and Delete
     list.appendChild(article);
   });
 }
@@ -221,68 +125,241 @@ loadNotices();
 
 search.addEventListener("input", refresh);
 
-/* Splash screen: show once per browser session */
+/* Splash screen: shows for 3 seconds every time the page is opened */
 const splash = document.querySelector("#splash");
-try { sessionStorage.setItem("splash", "1"); } catch (e) {}
 let splashStarted = false;
+const splashActions = document.querySelector("#splash-actions");
 function runSplash() {
   if (splashStarted) return;
   splashStarted = true;
   splash.classList.add("run");                              // start the animation
-  setTimeout(() => splash.classList.add("hide"), 3000);     // fade out
-  setTimeout(() => splash.remove(), 3600);
+  setTimeout(() => {                                        // after 3 seconds:
+    if (signedInAccount()) { splash.classList.add("hide"); showGate(); }   // already logged in: go straight in
+    else { splashActions.classList.add("show"); splashActions.querySelector("button").focus(); }   // show Log in and Register
+  }, 3000);
+}
+// Log in / Register buttons on the splash open the dialog on the right tab
+splash.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => {
+  splash.classList.add("hide");
+  showGate();
+  setMode(b.dataset.go);
+}));
+// Log out brings the splash back
+function showSplash() {
+  splash.classList.remove("hide");
+  splashActions.classList.add("show");
+  splashActions.querySelector("button").focus();
 }
 if (document.readyState === "complete") runSplash();
 else { window.addEventListener("load", runSplash); setTimeout(runSplash, 3500); }
 
-/* Theme toggle (light / dark). The page always opens in light mode. */
+/* Theme toggle (light / dark). The header button and the log in dialog button share one theme.
+   The page always opens in light mode. */
 const root = document.documentElement;
-const themeBtn = document.querySelector("#theme-toggle");
+const themeBtns = document.querySelectorAll("#theme-toggle, #auth-theme");
 
 function setTheme(theme) {
   root.dataset.theme = theme;
   const dark = theme === "dark";
-  themeBtn.setAttribute("aria-pressed", String(dark));
-  themeBtn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+  themeBtns.forEach((b) => {
+    b.setAttribute("aria-pressed", String(dark));
+    b.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+  });
 }
 
 setTheme("light");   // the page always opens in light mode
-themeBtn.addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+themeBtns.forEach((b) => b.addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark")));
 
-/* Log in / Sign up dialog (static for now) */
+/* Log in / Sign up gate: an account is needed before the site can be used.
+   Demo only: accounts are kept in this browser (localStorage) until the API is ready. */
 const dialog = document.querySelector("#auth");
 const form = dialog.querySelector("form");
+const panel = dialog.querySelector(".auth-panel");
+const art = dialog.querySelector(".auth-art");
 const msg = dialog.querySelector(".auth-msg");
-const signupOnly = dialog.querySelector(".signup-only");
+const tabs = dialog.querySelectorAll("[role=tab]");
+const signupOnly = dialog.querySelectorAll(".signup-only");
+const nameInput = dialog.querySelector("#a-name");
+const passInput = dialog.querySelector("#a-pass");
+const eye = dialog.querySelector("#a-eye");
+const strength = dialog.querySelector(".strength");
+const strengthText = dialog.querySelector(".strength-text");
+const bars = dialog.querySelectorAll(".bars i");
+const success = dialog.querySelector(".auth-success");
+const userName = document.querySelector("#user-name");
+const logoutBtn = document.querySelector("#logout");
+const pageParts = document.querySelectorAll("header, main, aside, footer");
+const AKEY = "baccuit-accounts";
+const SKEY = "baccuit-session";
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const TEXT = {
+  login:  { title: "Welcome back",        intro: "Log in to read notices, the calendar and the gallery.", submit: "Log in" },
+  signup: { title: "Create your account", intro: "Register once to use Baccuit NHS Connect.",              submit: "Create account" },
+};
 let mode = "login";
+let locked = true;
+let busy = false;
+
+const accounts = () => { try { return JSON.parse(localStorage.getItem(AKEY)) || []; } catch (e) { return []; } };
+const saveAccounts = (list) => { try { localStorage.setItem(AKEY, JSON.stringify(list)); return true; } catch (e) { return false; } };
+const setSession = (email) => { try { email ? localStorage.setItem(SKEY, email) : localStorage.removeItem(SKEY); } catch (e) {} };
+function signedInAccount() {
+  try { const email = localStorage.getItem(SKEY); return accounts().find((a) => a.email === email) || null; }
+  catch (e) { return null; }
+}
+
+function hidePassword() {
+  passInput.type = "password";
+  eye.setAttribute("aria-pressed", "false");
+  eye.setAttribute("aria-label", "Show password");
+}
+
+function updateStrength() {
+  const v = passInput.value;
+  let level = 0;
+  if (v.length >= 6) {
+    level = 1 + (v.length >= 10) + (/[a-z]/.test(v) && /[A-Z]/.test(v)) + (/\d/.test(v) || /[^A-Za-z0-9]/.test(v));
+  }
+  const lit = v ? Math.max(level, 1) : 0;
+  bars.forEach((b, i) => b.classList.toggle("on", i < lit));
+  strength.dataset.level = v ? String(level) : "";
+  strengthText.textContent = v ? ["Too short, use at least 6 characters", "Weak", "Fair", "Good", "Strong"][level] : "Use at least 6 characters";
+}
 
 function setMode(next) {
   mode = next;
   const signup = mode === "signup";
-  const label = signup ? "Sign up" : "Log in";
-  dialog.querySelector("#auth-title").textContent = label;
-  dialog.querySelector("#auth-submit").textContent = label;
-  dialog.querySelector("#auth-switch-text").textContent = signup ? "Already have an account?" : "No account yet?";
-  dialog.querySelector("#auth-switch").textContent = signup ? "Log in" : "Sign up";
-  signupOnly.hidden = !signup;
-  signupOnly.querySelector("input").required = signup;
-  dialog.querySelector("#a-pass").autocomplete = signup ? "new-password" : "current-password";
+  dialog.dataset.mode = mode;
+  tabs.forEach((t) => {
+    const on = t.dataset.mode === mode;
+    t.setAttribute("aria-selected", String(on));
+    t.tabIndex = on ? 0 : -1;
+  });
+  dialog.querySelector("#auth-title").textContent = TEXT[mode].title;
+  dialog.querySelector(".auth-intro").textContent = TEXT[mode].intro;
+  dialog.querySelector("#auth-submit").textContent = TEXT[mode].submit;
+  signupOnly.forEach((el) => { el.inert = !signup; });   // hidden parts cannot be tabbed to
+  nameInput.required = signup;
+  passInput.autocomplete = signup ? "new-password" : "current-password";
+  hidePassword();
   msg.textContent = "";
+  msg.classList.remove("error");
 }
 
-document.querySelectorAll("[data-auth]").forEach((b) =>
-  b.addEventListener("click", () => { setMode(b.dataset.auth); dialog.showModal(); })
-);
-dialog.querySelector("#auth-switch").addEventListener("click", () => setMode(mode === "login" ? "signup" : "login"));
-dialog.querySelector("#auth-close").addEventListener("click", () => dialog.close());
-dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+function setLocked(on) {
+  locked = on;
+  pageParts.forEach((el) => { el.inert = on; });   // nothing behind the dialog can be clicked or tabbed to
+}
+
+function updateHeader() {
+  const acc = signedInAccount();
+  userName.hidden = logoutBtn.hidden = !acc;
+  userName.textContent = acc ? acc.name : "";
+}
+
+function showGate() {
+  updateHeader();
+  if (signedInAccount()) { setLocked(false); return; }
+  setLocked(true);
+  busy = false;
+  success.hidden = true;
+  setMode("login");
+  if (!dialog.open) dialog.showModal();
+}
+
+function fail(text) {
+  msg.textContent = text;
+  msg.classList.add("error");
+  panel.classList.remove("shake");
+  void panel.offsetWidth;            // restart the shake animation
+  panel.classList.add("shake");
+}
+
+function welcome(name, isNew) {
+  busy = true;
+  success.querySelector(".auth-success-title").textContent = `${isNew ? "Welcome" : "Welcome back"}, ${name.split(" ")[0]}!`;
+  success.hidden = false;
+  success.classList.remove("play");
+  void success.offsetWidth;
+  success.classList.add("play");
+  setTimeout(() => {
+    form.reset(); updateStrength(); hidePassword();
+    msg.textContent = ""; msg.classList.remove("error");
+    setLocked(false);
+    updateHeader();
+    dialog.close();
+    success.hidden = true;
+    busy = false;
+  }, reduceMotion ? 700 : 1500);
+}
+
+tabs.forEach((t) => {
+  t.addEventListener("click", () => setMode(t.dataset.mode));
+  t.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const other = [...tabs].find((x) => x !== t);
+    setMode(other.dataset.mode);
+    other.focus();
+  });
+});
+eye.addEventListener("click", () => {
+  const show = passInput.type === "password";
+  passInput.type = show ? "text" : "password";
+  eye.setAttribute("aria-pressed", String(show));
+  eye.setAttribute("aria-label", show ? "Hide password" : "Show password");
+});
+passInput.addEventListener("input", updateStrength);
+
+/* The rays on the brand panel lean toward the mouse */
+if (!reduceMotion) {
+  dialog.addEventListener("pointermove", (e) => {
+    const r = dialog.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    art.style.setProperty("--tilt", `${(x * 36).toFixed(1)}deg`);
+  });
+  dialog.addEventListener("pointerleave", () => art.style.setProperty("--tilt", "0deg"));
+}
+
+dialog.addEventListener("cancel", (e) => e.preventDefault());                   // Esc cannot skip the gate
+dialog.addEventListener("close", () => { if (locked) dialog.showModal(); });    // safety net
 
 form.addEventListener("submit", (e) => {
   e.preventDefault();
-  if (!form.reportValidity()) return;
-  msg.textContent = "Demo only: no real account is created yet.";
-  form.reset();
+  if (busy || !form.reportValidity()) return;
+  const data = new FormData(form);
+  const email = String(data.get("email")).trim().toLowerCase();
+  const password = String(data.get("password"));
+  const list = accounts();
+  const found = list.find((a) => a.email === email);
+  let acc;
+
+  if (mode === "signup") {
+    const name = String(data.get("name")).trim();
+    if (!name) return fail("Please enter your full name.");
+    if (found) return fail("This email already has an account. Use the Log in tab.");
+    acc = { name, email, password };
+    list.push(acc);
+    if (!saveAccounts(list)) return fail("The account could not be saved in this browser.");
+  } else {
+    if (!found || found.password !== password) return fail("Wrong email or password. Check them and try again.");
+    acc = found;
+  }
+
+  setSession(email);
+  welcome(acc.name, mode === "signup");
 });
+
+logoutBtn.addEventListener("click", () => {
+  setSession(null);
+  window.scrollTo(0, 0);
+  form.reset(); updateStrength(); hidePassword();
+  updateHeader();
+  setLocked(true);
+  showSplash();                                  // Log out returns to the splash page
+});
+
+updateHeader();
+setLocked(!signedInAccount());
 
 /* Gallery: choose pictures, shrink them, save in this browser (localStorage) */
 const gGrid = document.querySelector("#gallery-grid");

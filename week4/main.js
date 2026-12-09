@@ -38,15 +38,27 @@ search.addEventListener("input", () => {
 /* Splash screen: shows for 3 seconds every time the page is opened */
 const splash = document.querySelector("#splash");
 let splashStarted = false;
+const splashActions = document.querySelector("#splash-actions");
 function runSplash() {
   if (splashStarted) return;
   splashStarted = true;
   splash.classList.add("run");                              // start the animation
   setTimeout(() => {                                        // after 3 seconds:
-    splash.classList.add("hide");                           // fade out the splash
-    showGate();                                             // then ask the user to log in / sign up
+    if (signedInAccount()) { splash.classList.add("hide"); showGate(); }   // already logged in: go straight in
+    else { splashActions.classList.add("show"); splashActions.querySelector("button").focus(); }   // show Log in and Register
   }, 3000);
-  setTimeout(() => splash.remove(), 3600);
+}
+// Log in / Register buttons on the splash open the dialog on the right tab
+splash.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => {
+  splash.classList.add("hide");
+  showGate();
+  setMode(b.dataset.go);
+}));
+// Log out brings the splash back
+function showSplash() {
+  splash.classList.remove("hide");
+  splashActions.classList.add("show");
+  splashActions.querySelector("button").focus();
 }
 if (document.readyState === "complete") runSplash();
 else { window.addEventListener("load", runSplash); setTimeout(runSplash, 3500); }
@@ -96,7 +108,7 @@ const SKEY = "baccuit-session";
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TEXT = {
   login:  { title: "Welcome back",        intro: "Log in to read notices, the calendar and the gallery.", submit: "Log in" },
-  signup: { title: "Create your account", intro: "Sign up once to use Baccuit NHS Connect.",              submit: "Create account" },
+  signup: { title: "Create your account", intro: "Register once to use Baccuit NHS Connect.",              submit: "Create account" },
 };
 let mode = "login";
 let locked = true;
@@ -254,7 +266,10 @@ form.addEventListener("submit", (e) => {
 logoutBtn.addEventListener("click", () => {
   setSession(null);
   window.scrollTo(0, 0);
-  showGate();
+  form.reset(); updateStrength(); hidePassword();
+  updateHeader();
+  setLocked(true);
+  showSplash();                                  // Log out returns to the splash page
 });
 
 updateHeader();

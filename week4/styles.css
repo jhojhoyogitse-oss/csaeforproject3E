@@ -111,7 +111,7 @@ footer p { margin: 0 0 4px; }
 
 /* Splash: navy-blue gradient, ringed logo, staggered text, 3 second progress bar.
    Starts when the page has loaded (class "run"), then fades (class "hide"). */
-#splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 6px; padding: 24px; overflow: hidden; text-align: center; color: #fff; background: radial-gradient(ellipse at 50% 30%, #4a44ff 0%, #1c14e8 58%, #0b0a4a 100%); transition: opacity .5s ease, visibility .5s; animation: splash-failsafe 0s 8s forwards; }
+#splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 6px; padding: 24px; overflow: hidden; text-align: center; color: #fff; background: radial-gradient(ellipse at 50% 30%, #4a44ff 0%, #1c14e8 58%, #0b0a4a 100%); transition: opacity .5s ease, visibility .5s; }
 #splash::before { content: ""; position: absolute; inset: 0; background: url("logo-bg.png") center / min(120vw, 760px) no-repeat; opacity: .07; pointer-events: none; }
 #splash > * { position: relative; }
 #splash.hide { opacity: 0; visibility: hidden; }
@@ -298,3 +298,11 @@ dialog#lightbox img { display: block; max-width: 100%; max-height: 74vh; margin:
 .lightbox-cap { margin: 0 0 10px; text-align: center; color: var(--muted); }
 @media (min-width: 600px) { .gallery { grid-template-columns: repeat(3, 1fr); } }
 @media (min-width: 1600px) { .gallery { grid-template-columns: repeat(4, 1fr); } }
+
+/* Splash buttons: Log in and Register */
+.splash-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 26px; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .4s ease, transform .4s ease, visibility .4s; }
+.splash-actions.show { opacity: 1; visibility: visible; transform: none; }
+#splash .splash-btn, #splash .splash-btn:hover { min-width: 130px; padding: 12px 26px; font: 700 1rem "Figtree", sans-serif; color: #fff; background: transparent; border: 2px solid #fff; border-radius: 999px; cursor: pointer; box-shadow: none; }
+#splash .splash-btn:hover { background: rgba(255,255,255,.15); }
+#splash .splash-btn.primary, #splash .splash-btn.primary:hover { color: var(--deep); background: var(--sun); border-color: var(--sun); }
+#splash .splash-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
