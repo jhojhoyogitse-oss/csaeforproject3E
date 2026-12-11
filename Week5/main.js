@@ -73,7 +73,7 @@ async function loadNotices() {
   search.disabled = true;
   list.innerHTML = "";
   try {
-    const res = await fetch("notices.json");
+    const res = await fetch("/api/notices");
     if (!res.ok) throw new Error(`Server answered ${res.status}`);   // fetch does not fail on a 404 by itself
     notices = await res.json();
     if (status) status.textContent = "";
@@ -128,27 +128,21 @@ search.addEventListener("input", refresh);
 /* Splash screen: shows for 3 seconds every time the page is opened */
 const splash = document.querySelector("#splash");
 let splashStarted = false;
-const splashActions = document.querySelector("#splash-actions");
 function runSplash() {
   if (splashStarted) return;
   splashStarted = true;
   splash.classList.add("run");                              // start the animation
   setTimeout(() => {                                        // after 3 seconds:
-    if (signedInAccount()) { splash.classList.add("hide"); showGate(); }   // already logged in: go straight in
-    else { splashActions.classList.add("show"); splashActions.querySelector("button").focus(); }   // show Log in and Register
+    splash.classList.add("hide");                           // fade the splash out
+    showGate();                                             // show log in dialog (or go straight in if signed in)
   }, 3000);
 }
-// Log in / Register buttons on the splash open the dialog on the right tab
-splash.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => {
-  splash.classList.add("hide");
-  showGate();
-  setMode(b.dataset.go);
-}));
-// Log out brings the splash back
+// Log out brings the splash back for 3 seconds, then the log in dialog
 function showSplash() {
-  splash.classList.remove("hide");
-  splashActions.classList.add("show");
-  splashActions.querySelector("button").focus();
+  splashStarted = false;
+  splash.classList.remove("run", "hide");
+  void splash.offsetWidth;                                  // restart the animation
+  runSplash();
 }
 if (document.readyState === "complete") runSplash();
 else { window.addEventListener("load", runSplash); setTimeout(runSplash, 3500); }

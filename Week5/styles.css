@@ -458,9 +458,3 @@ body[data-view="contact"] footer h2 { display: block; margin: 0 0 14px; font-siz
 .about-photo figcaption { margin-top: 10px; font-size: .85rem; color: var(--muted); }
 
 /* Splash buttons: Log in and Register */
-.splash-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 26px; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .4s ease, transform .4s ease, visibility .4s; }
-.splash-actions.show { opacity: 1; visibility: visible; transform: none; }
-#splash .splash-btn, #splash .splash-btn:hover { min-width: 130px; padding: 12px 26px; font: 700 1rem "Figtree", sans-serif; color: #fff; background: transparent; border: 2px solid #fff; border-radius: 999px; cursor: pointer; box-shadow: none; }
-#splash .splash-btn:hover { background: rgba(255,255,255,.15); }
-#splash .splash-btn.primary, #splash .splash-btn.primary:hover { color: var(--deep); background: var(--sun); border-color: var(--sun); }
-#splash .splash-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
