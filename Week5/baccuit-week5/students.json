@@ -1,8 +1,0 @@
-[
-  { "id": 1, "name": "Juan Dela Cruz", "grade": "Grade 7", "section": "Sampaguita" },
-  { "id": 2, "name": "Maria Santos", "grade": "Grade 8", "section": "Rosal" },
-  { "id": 3, "name": "Jose Ramos", "grade": "Grade 9", "section": "Orchid" },
-  { "id": 4, "name": "Ana Reyes", "grade": "Grade 10", "section": "Daisy" },
-  { "id": 5, "name": "Mark Villanueva", "grade": "Grade 11", "section": "TVL-A" },
-  { "id": 6, "name": "Jasmine Bautista", "grade": "Grade 12", "section": "TVL-B" }
-]

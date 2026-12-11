@@ -1,8 +1,0 @@
-[
-  { "id": 1, "cls": "suspension", "label": "Class Suspension", "title": "Classes suspended due to heavy rain", "message": "Classes at all levels are suspended tomorrow because of the weather. Stay safe and watch for updates.", "date": "Dec 8, 2026", "pinned": true },
-  { "id": 2, "cls": "enrollment", "label": "Enrollment", "title": "Late enrollment until Dec 10", "message": "Late enrollees may proceed to the school office with their requirements.", "date": "Dec 7, 2026", "pinned": false },
-  { "id": 3, "cls": "academic", "label": "Academic Updates", "title": "Scholarship renewal", "message": "Scholarship grantees should submit their renewal forms to the school office by Dec 14.", "date": "Dec 6, 2026", "pinned": false },
-  { "id": 4, "cls": "activities", "label": "School Activities", "title": "Contest sign-up", "message": "Sign-up for the school contests is at the computer room.", "date": "Dec 5, 2026", "pinned": false },
-  { "id": 5, "cls": "events", "label": "Events and Celebrations", "title": "Christmas program practice", "message": "Participants should attend practice after class this week.", "date": "Dec 4, 2026", "pinned": false },
-  { "id": 6, "cls": "advisory", "label": "Advisory", "title": "Wear the proper uniform", "message": "All learners are reminded to wear the complete school uniform.", "date": "Dec 3, 2026", "pinned": false }
-]

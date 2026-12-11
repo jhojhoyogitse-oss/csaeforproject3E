@@ -13,6 +13,12 @@ app.use(logger);
 // Step 3: serve the portal (public/index.html, styles.css, main.js, images)
 app.use(express.static("public"));
 
+// Step 4: GET / -> plain text. It sits BELOW express.static, so public/index.html
+// answers first and this line only runs if there is no index.html.
+app.get("/", (req, res) => {
+  res.send("Hello from Express");
+});
+
 // Step 4: first routes
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
