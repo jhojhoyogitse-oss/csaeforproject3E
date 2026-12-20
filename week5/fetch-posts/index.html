@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Posts | Baccuit NHS Connect</title>
+    <link rel="icon" href="logo.png" />
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; background: #f4f5fb; color: #1b1f3b; }
+      header { background: #1b2a6b; color: #fff; padding: 16px 20px; display: flex; align-items: center; gap: 12px; border-bottom: 4px solid #ffd60a; }
+      header img { width: 48px; height: 48px; }
+      header h1 { font-size: 1.1rem; margin: 0; }
+      main { max-width: 1000px; margin: 0 auto; padding: 20px; }
+      #search { width: 100%; max-width: 360px; padding: 10px 12px; font-size: 1rem; border: 1px solid #b9bdd6; border-radius: 8px; }
+      #status { min-height: 1.6em; margin: 14px 0; font-weight: 600; }
+      #status.error { color: #b3261e; }
+      #posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+      article { background: #fff; border-top: 5px solid #5a5a8a; border-radius: 10px; padding: 14px 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+      article h3 { margin: 0 0 8px; font-size: 1rem; }
+      article p { margin: 0; font-size: .92rem; color: #444a6b; }
+      button { margin-bottom: 14px; padding: 8px 14px; border: 0; border-radius: 8px; background: #ffd60a; font-weight: 700; cursor: pointer; }
+      button[hidden] { display: none; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <img src="logo.png" alt="Baccuit National High School logo" />
+      <h1>Baccuit NHS Connect</h1>
+    </header>
+    <main>
+      <h2>Posts</h2>
+      <input id="search" placeholder="Search by title..." />
+      <p id="status" role="status"></p>
+      <button id="retry" type="button" hidden>Try again</button>
+      <div id="posts"></div>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
