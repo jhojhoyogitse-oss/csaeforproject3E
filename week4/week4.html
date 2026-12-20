@@ -51,7 +51,7 @@
 
     <section id="post">
       <h2>Post a notice</h2>
-      <form class="post-form" action="#notices" method="get">
+      <form class="post-form" id="post-form">
         <label for="n-title">Title
           <input id="n-title" name="title" type="text" maxlength="60" required placeholder="e.g. Intramurals schedule">
         </label>
@@ -71,7 +71,8 @@
         </label>
         <button type="submit">Post notice</button>
       </form>
-      <p class="sample-note">Static form for now. It will be connected to JavaScript and the API in later weeks.</p>
+      <p class="post-msg sample-note" role="status"></p>
+      <p class="sample-note">New notices appear at the top of the list but are not saved yet. They disappear after a refresh. Saving comes in later weeks.</p>
     </section>
 
     <section id="notices">
@@ -79,6 +80,19 @@
       <label class="search-box" for="search">
         <span>Search notices</span>
         <input id="search" placeholder="Search by title">
+      </label>
+      <label class="search-box" for="cat-filter">
+        <span>Category</span>
+        <select id="cat-filter">
+          <option value="all">All categories</option>
+          <option value="general">General Announcement</option>
+          <option value="suspension">Class Suspension</option>
+          <option value="enrollment">Enrollment</option>
+          <option value="academic">Academic Updates</option>
+          <option value="activities">School Activities</option>
+          <option value="events">Events and Celebrations</option>
+          <option value="advisory">Advisory</option>
+        </select>
       </label>
       <div class="notices"></div>
       <p class="sample-note">Sample notices for a class project, not actual school announcements.</p>
