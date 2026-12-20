@@ -1,4 +1,5 @@
 let notices = [];
+
 const list = document.querySelector(".notices");
 const search = document.querySelector("#search");
 
@@ -26,13 +27,26 @@ function render(items) {
   });
 }
 
+const catFilter = document.querySelector("#cat-filter");
+
+// Show the notices that match both the search text and the chosen category
+function applyFilters() {
+  const text = search.value.toLowerCase();
+  const cat = catFilter.value;
+  const matches = notices.filter((n) =>
+    n.title.toLowerCase().includes(text) && (cat === "all" || n.cls === cat)
+  );
+  render(matches);
+}
+
+// Load the notices from notices.json with fetch
 async function loadNotices() {
   list.innerHTML = "<p>Loading notices...</p>";
   try {
     const response = await fetch("notices.json");
     if (!response.ok) throw new Error("HTTP " + response.status);
     notices = await response.json();
-    render(notices);
+    applyFilters();
   } catch (err) {
     list.innerHTML = "";
     const p = document.createElement("p");
@@ -46,10 +60,35 @@ async function loadNotices() {
 }
 
 loadNotices();
-search.addEventListener("input", () => {
-  const text = search.value.toLowerCase();
-  const matches = notices.filter((n) => n.title.toLowerCase().includes(text));
-  render(matches);
+search.addEventListener("input", applyFilters);
+catFilter.addEventListener("change", applyFilters);
+
+/* Post a notice: the new notice goes to the top of the list (not saved yet) */
+const postForm = document.querySelector("#post-form");
+const postMsg = document.querySelector(".post-msg");
+
+postForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const title = postForm.elements.title.value.trim();
+  const message = postForm.elements.message.value.trim();
+  const select = postForm.elements.category;
+  if (!title || !message) {
+    postMsg.textContent = "Please fill in the title and the message.";
+    return;
+  }
+  notices.unshift({
+    id: Date.now(),
+    cls: select.value,
+    label: select.options[select.selectedIndex].text,
+    title,
+    message,
+    date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+  });
+  postForm.reset();
+  search.value = "";
+  catFilter.value = "all";
+  applyFilters();
+  postMsg.textContent = "Notice posted. It is now at the top of Latest notices.";
 });
 
 /* Splash screen: shows for 3 seconds every time the page is opened */
